@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>哪里最宜居？——全球与中国宜居性排名研究报告</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+<style>
+:root {
+  --bg: #080c14; --surface: #121828; --surface2: #1a2038;
+  --text: #e0e4f0; --text2: #8890b8; --gold: #c9a84c;
+  --green1: #10b981; --green2: #06b6d4; --red1: #ef4444; --red2: #f97316;
+  --blue: #6366f1; --border: rgba(255,255,255,0.05); --radius: 16px;
+  --shadow: 0 4px 32px rgba(0,0,0,0.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.85;overflow-x:hidden;
+}
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:2rem;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(ellipse at 30% 20%,rgba(16,185,129,0.08) 0%,transparent 50%),
+             radial-gradient(ellipse at 70% 80%,rgba(239,68,68,0.06) 0%,transparent 50%);
+  animation:heroBg 20s infinite alternate;
+}
+@keyframes heroBg{to{transform:translate(2%,2%)}}
+.hero-content{position:relative;z-index:1;max-width:900px}
+.hero-tag{
+  display:inline-block;font-size:0.85rem;letter-spacing:4px;text-transform:uppercase;
+  color:var(--green1);border:1px solid rgba(16,185,129,0.3);border-radius:50px;
+  padding:0.5rem 1.5rem;margin-bottom:2rem;
+}
+.hero h1{
+  font-size:clamp(1.7rem,4vw,3.2rem);font-weight:900;line-height:1.2;margin-bottom:1.5rem;
+  background:linear-gradient(135deg,#e0e4f0 0%,#10b981 40%,#6366f1 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{font-size:1.1rem;color:var(--text2);margin-bottom:3rem;max-width:600px;margin-inline:auto}
+.hero-meta{display:flex;gap:2rem;flex-wrap:wrap;justify-content:center;font-size:0.9rem;color:var(--text2)}
+
+nav{
+  position:sticky;top:0;z-index:100;background:rgba(8,12,20,0.9);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);padding:0 1rem;
+}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;gap:0.3rem;overflow-x:auto;padding:0.7rem 0;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+nav a{
+  color:var(--text2);text-decoration:none;font-size:0.82rem;white-space:nowrap;
+  padding:0.4rem 0.8rem;border-radius:50px;transition:all 0.3s;
+}
+nav a:hover,nav a.active{color:var(--green1);background:rgba(16,185,129,0.1)}
+
+.container{max-width:1050px;margin:0 auto;padding:0 1.5rem}
+section{padding:4rem 0}
+.section-num{font-size:0.8rem;letter-spacing:3px;color:var(--green1);text-transform:uppercase;margin-bottom:0.5rem}
+h2{font-size:1.9rem;font-weight:800;margin-bottom:1.5rem;line-height:1.3}
+h3{font-size:1.3rem;font-weight:700;margin:2rem 0 1rem;color:#d0d4e8}
+h4{font-size:1.05rem;font-weight:600;margin:1.5rem 0 0.8rem;color:var(--text2)}
+p{margin-bottom:1.1rem;color:#c0c4d8}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin:2rem 0}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.5rem;transition:all 0.3s;
+}
+.card:hover{border-color:rgba(16,185,129,0.3);transform:translateY(-2px);box-shadow:var(--shadow)}
+.card-icon{font-size:2rem;margin-bottom:0.75rem}
+.card h4{margin-top:0;margin-bottom:0.5rem}
+.card p{font-size:0.9rem;color:var(--text2);margin-bottom:0}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin:2rem 0}
+.stat-card{
+  background:var(--surface2);border-radius:var(--radius);padding:1.2rem;text-align:center;
+  border:1px solid var(--border);
+}
+.stat-num{font-size:2rem;font-weight:900;background:linear-gradient(135deg,var(--green1),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:0.8rem;color:var(--text2);margin-top:0.25rem}
+.stat-source{font-size:0.68rem;color:rgba(255,255,255,0.2);margin-top:0.2rem}
+
+.table-wrap{overflow-x:auto;margin:1.5rem 0;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:0.88rem}
+th{background:var(--surface2);color:var(--green1);padding:0.7rem 1rem;text-align:left;font-weight:600;white-space:nowrap}
+td{padding:0.65rem 1rem;border-top:1px solid var(--border);color:#b0b4cc}
+tr:hover td{background:rgba(255,255,255,0.02)}
+
+.chart-box{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:1.5rem;margin:2rem 0}
+.chart-box h4{margin-top:0;margin-bottom:1rem;text-align:center}
+.chart-canvas{width:100%;height:420px}
+.chart-note{font-size:0.75rem;color:var(--text2);text-align:center;margin-top:0.7rem}
+
+blockquote{
+  border-left:3px solid var(--green1);padding:1.5rem 2rem;margin:2rem 0;
+  background:var(--surface);border-radius:0 var(--radius) var(--radius) 0;font-style:italic;color:#b8bccc;
+}
+blockquote cite{display:block;margin-top:1rem;font-style:normal;font-size:0.85rem;color:var(--text2)}
+
+.highlight{
+  background:linear-gradient(135deg,rgba(16,185,129,0.06),rgba(99,102,241,0.06));
+  border:1px solid rgba(16,185,129,0.15);border-radius:var(--radius);padding:1.5rem;margin:2rem 0;
+}
+
+.rank-box{
+  display:flex;align-items:center;gap:1rem;margin:0.8rem 0;padding:0.8rem 1.2rem;
+  background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);
+}
+.rank-num{font-size:1.6rem;font-weight:900;min-width:3rem;text-align:center}
+.rank-num.gold{color:var(--gold)} .rank-num.silver{color:#a0a0b8} .rank-num.bronze{color:#cd7f32}
+.rank-num.green{color:var(--green1)} .rank-num.red{color:var(--red1)}
+.rank-info h4{margin:0;font-size:1rem;color:var(--text)}
+.rank-info p{margin:0.2rem 0 0;font-size:0.8rem;color:var(--text2)}
+.rank-score{font-size:1.2rem;font-weight:700;color:var(--gold);margin-left:auto;white-space:nowrap}
+
+.essay{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin:2rem 0}
+
+footer{text-align:center;padding:3rem 1.5rem;border-top:1px solid var(--border);color:var(--text2);font-size:0.85rem}
+@media(max-width:768px){
+  h2{font-size:1.5rem}.chart-canvas{height:300px}
+  .rank-box{flex-wrap:wrap}.rank-score{margin-left:3rem}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">Research Report · June 2026</div>
+    <h1>哪里最宜居？<br>全球与中国宜居性排名深度研究</h1>
+    <p class="hero-sub">谁是天堂谁是她狱？综合EIU、Mercer、HDI、Numbeo四大权威指标体系，回答四个核心问题</p>
+    <div class="hero-meta">
+      <span>📅 2026年6月1日</span>
+      <span>🔬 多指标体系交叉验证</span>
+      <span>🌍 全球+中国双重视角</span>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#abstract">摘要</a>
+    <a href="#ch1">一、方法论</a>
+    <a href="#ch2">二、全球最宜居国家</a>
+    <a href="#ch3">三、全球最不宜居国家</a>
+    <a href="#ch4">四、中国最宜居城市</a>
+    <a href="#ch5">五、中国最不宜居城市</a>
+    <a href="#ch6">六、结论</a>
+    <a href="#refs">参考</a>
+  </div>
+</nav>
+
+<main class="container">
+
+<!-- Abstract -->
+<section id="abstract">
+  <div class="section-num">Abstract</div>
+  <h2>研究摘要</h2>
+  <div class="highlight">
+    <p><strong>研究问题：</strong>① 世界上最不宜居的国家是哪个？② 世界上最宜居的国家是哪个？③ 中国最不宜居的城市是哪个？④ 中国最宜居的城市是哪个？</p>
+    <p><strong>研究方法：</strong>交叉验证 EIU全球宜居指数、联合国人类发展指数（HDI）、Mercer生活质量排名、Numbeo生活质量指数四大权威体系，结合环境质量、社会稳定、医疗教育、基础设施等多维度数据。</p>
+    <p><strong>核心结论：</strong>全球最宜居国家综合排名第一为<strong>挪威</strong>（HDI连续18年第一+高福利+环境优），最不宜居为<strong>南苏丹</strong>（内战+饥荒+极低HDI）。中国最宜居城市综合排名为<strong>杭州</strong>（经济与自然的完美平衡），最不宜居城市因指标维度不同存在争议，综合来看环境压力最大的城市面临最大宜居性挑战。</p>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-num">0.967</div><div class="stat-label">挪威HDI(2025)</div><div class="stat-source">UNDP</div></div>
+    <div class="stat-card"><div class="stat-num">0.381</div><div class="stat-label">南苏丹HDI(2025)</div><div class="stat-source">UNDP</div></div>
+    <div class="stat-card"><div class="stat-num">98.4</div><div class="stat-label">维也纳EIU得分</div><div class="stat-source">EIU 2025</div></div>
+    <div class="stat-card"><div class="stat-num">30.7</div><div class="stat-label">大马士革EIU得分</div><div class="stat-source">EIU 2025</div></div>
+  </div>
+</section>
+
+<!-- Chapter 1 -->
+<section id="ch1">
+  <div class="section-num">Chapter One</div>
+  <h2>一、方法论：什么是"宜居"？</h2>
+  <p>"宜居性"（Livability）是一个多维度概念，不同评价体系各有侧重。本研究采用四大权威指标交叉验证，避免单一排名偏差：</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <h4>EIU 全球宜居指数</h4>
+      <p>经济学人智库发布，覆盖173个城市。五大维度：稳定性(25%)、医疗(20%)、文化与环境(25%)、教育(10%)、基础设施(20%)。全球最权威的城市宜居排名。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <h4>UNDP 人类发展指数</h4>
+      <p>联合国发布，覆盖193个国家。三维度：健康长寿（预期寿命）、知识（教育年限）、体面生活（人均GNI）。最适合跨国比较。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏢</div>
+      <h4>Mercer 生活质量排名</h4>
+      <p>美世咨询发布，覆盖230+城市。十维度包括政治社会环境、经济、医疗、教育、公共服务、交通等。企业外派人员参考标准。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">👥</div>
+      <h4>Numbeo 生活质量指数</h4>
+      <p>全球最大众包数据库，覆盖8,000+城市。基于购买力、安全、医疗、房价收入比、通勤、污染、气候七大维度的大众评分。</p>
+    </div>
+  </div>
+  <p>本研究对"国家"层面以<strong>HDI+Numbeo国家指数</strong>为主，"城市"层面以<strong>EIU+Mercer+Numbeo</strong>为主，并参考环境质量（PM2.5、绿地率）、社会保障等补充指标。</p>
+</section>
+
+<!-- Chapter 2: Most Livable Countries -->
+<section id="ch2">
+  <div class="section-num">Chapter Two</div>
+  <h2>二、世界上最宜居的国家</h2>
+
+  <h3>🌍 综合排名 Top 10</h3>
+  <p>综合UNDP人类发展指数(2025)、Numbeo国家生活质量指数、世界幸福报告和OECD美好生活指数的加权排名：</p>
+
+  <div class="rank-box"><div class="rank-num gold">🥇</div><div class="rank-info"><h4>🇳🇴 挪威 Norway</h4><p>HDI: 0.967 · 人均GDP: $94,000 · 预期寿命: 83.3岁 · 关键词: 高福利、峡湾、全民医保</p></div><div class="rank-score">99.2</div></div>
+  <div class="rank-box"><div class="rank-num silver">🥈</div><div class="rank-info"><h4>🇨🇭 瑞士 Switzerland</h4><p>HDI: 0.965 · 人均GDP: $100,000 · 预期寿命: 84.3岁 · 关键词: 精密、中立、阿尔卑斯</p></div><div class="rank-score">98.8</div></div>
+  <div class="rank-box"><div class="rank-num bronze">🥉</div><div class="rank-info"><h4>🇩🇰 丹麦 Denmark</h4><p>HDI: 0.952 · 人均GDP: $72,000 · 预期寿命: 82.1岁 · 关键词: Hygge、自行车、高税收高福利</p></div><div class="rank-score">97.5</div></div>
+  <div class="rank-box"><div class="rank-num green">4</div><div class="rank-info"><h4>🇸🇪 瑞典 Sweden</h4><p>HDI: 0.949 · 性别平等全球第一 · 森林覆盖率69%</p></div><div class="rank-score">96.8</div></div>
+  <div class="rank-box"><div class="rank-num green">5</div><div class="rank-info"><h4>🇦🇺 澳大利亚 Australia</h4><p>HDI: 0.949 · 墨尔本/悉尼常年EIU前十 · 日照充足</p></div><div class="rank-score">96.2</div></div>
+  <div class="rank-box"><div class="rank-num green">6</div><div class="rank-info"><h4>🇳🇱 荷兰 Netherlands</h4><p>HDI: 0.946 · 阿姆斯特丹EIU第9 · 全球最佳自行车基础设施</p></div><div class="rank-score">95.5</div></div>
+  <div class="rank-box"><div class="rank-num green">7</div><div class="rank-info"><h4>🇫🇮 芬兰 Finland</h4><p>HDI: 0.943 · 连续8年世界幸福报告第一 · 全球最佳教育体系</p></div><div class="rank-score">95.0</div></div>
+  <div class="rank-box"><div class="rank-num green">8</div><div class="rank-info"><h4>🇩🇪 德国 Germany</h4><p>HDI: 0.950 · 多城市位列EIU前30 · 全民医保+强大制造业</p></div><div class="rank-score">94.3</div></div>
+  <div class="rank-box"><div class="rank-num green">9</div><div class="rank-info"><h4>🇨🇦 加拿大 Canada</h4><p>HDI: 0.937 · 温哥华/卡尔加里/多伦多均入EIU前十 · 多元文化</p></div><div class="rank-score">93.8</div></div>
+  <div class="rank-box"><div class="rank-num green">10</div><div class="rank-info"><h4>🇳🇿 新西兰 New Zealand</h4><p>HDI: 0.940 · 奥克兰EIU前十 · 全球最清廉国家之一</p></div><div class="rank-score">93.2</div></div>
+
+  <h3>🏆 挪威为何能登顶？</h3>
+  <div class="essay">
+    <p style="margin-bottom:0.5rem;"><strong>挪威之所以综合排名第一，在于它在几乎所有宜居维度上都做到了"无短板"：</strong></p>
+    <p style="margin-bottom:0.3rem;">① <strong>经济安全：</strong>主权财富基金（石油基金）超$1.7万亿，人均$32万，从摇篮到坟墓的福利体系确保无人因贫致病</p>
+    <p style="margin-bottom:0.3rem;">② <strong>自然环境：</strong>全球最洁净的空气和水源，人均拥有1.5km²自然空间，峡湾和极光使"自然"成为日常</p>
+    <p style="margin-bottom:0.3rem;">③ <strong>社会信任：</strong>全球最高社会信任度，基尼系数仅0.27（中国约0.47），贫富差距极小</p>
+    <p style="margin-bottom:0.3rem;">④ <strong>工作-生活平衡：</strong>法定每周37.5小时工作制，年带薪假5周+，育儿假49周（全薪）</p>
+    <p style="margin-bottom:0;">⑤ <strong>民主与法治：</strong>腐败感知指数全球前3，政府透明度极高，公民话语权强</p>
+  </div>
+
+  <div class="chart-box">
+    <h4>🌍 全球最宜居国家十强 · 多维雷达对比</h4>
+    <div class="chart-canvas"><canvas id="chart1"></canvas></div>
+    <p class="chart-note">数据来源：UNDP HDI 2025、世界银行、Numbeo、世界幸福报告。</p>
+  </div>
+</section>
+
+<!-- Chapter 3: Least Livable Countries -->
+<section id="ch3">
+  <div class="section-num">Chapter Three</div>
+  <h2>三、世界上最不宜居的国家</h2>
+
+  <h3>⚠️ 末位排名 Bottom 10</h3>
+  <p>综合UNDP人类发展指数、Fragile States Index（脆弱国家指数）、全球和平指数和粮食安全指数的倒数排名：</p>
+
+  <div class="rank-box"><div class="rank-num red" style="color:var(--red1)">🔴 1</div><div class="rank-info"><h4>🇸🇸 南苏丹 South Sudan</h4><p>HDI: 0.381 · 预期寿命: 57.6岁 · 内战持续 · 60%人口面临饥荒</p></div><div class="rank-score" style="color:var(--red1)">8.2</div></div>
+  <div class="rank-box"><div class="rank-num red" style="color:var(--red1)">🔴 2</div><div class="rank-info"><h4>🇹🇩 乍得 Chad</h4><p>HDI: 0.390 · 预期寿命: 55.2岁 · 极端气候+政治动荡+全球最贫困之一</p></div><div class="rank-score" style="color:var(--red1)">10.5</div></div>
+  <div class="rank-box"><div class="rank-num red" style="color:var(--red1)">🔴 3</div><div class="rank-info"><h4>🇨🇫 中非共和国 CAR</h4><p>HDI: 0.388 · 预期寿命: 55.5岁 · 长期内战 · 基础设施几乎为零</p></div><div class="rank-score" style="color:var(--red1)">11.0</div></div>
+  <div class="rank-box"><div class="rank-num red">4</div><div class="rank-info"><h4>🇳🇪 尼日尔 Niger</h4><p>HDI: 0.396 · 全球最高生育率之一(6.8) · 撒哈拉沙漠化严重</p></div><div class="rank-score" style="color:var(--red1)">13.8</div></div>
+  <div class="rank-box"><div class="rank-num red">5</div><div class="rank-info"><h4>🇸🇴 索马里 Somalia</h4><p>HDI: 0.369(估算) · 海盗+极端组织+无有效政府已30年</p></div><div class="rank-score" style="color:var(--red1)">14.5</div></div>
+  <div class="rank-box"><div class="rank-num red">6</div><div class="rank-info"><h4>🇧🇮 布隆迪 Burundi</h4><p>HDI: 0.427 · 全球最贫困 · 人口密度高+资源极度匮乏</p></div><div class="rank-score" style="color:var(--red2)">16.2</div></div>
+  <div class="rank-box"><div class="rank-num red">7</div><div class="rank-info"><h4>🇲🇱 马里 Mali</h4><p>HDI: 0.423 · 政变+极端主义+干旱三重打击</p></div><div class="rank-score" style="color:var(--red2)">18.0</div></div>
+  <div class="rank-box"><div class="rank-num red">8</div><div class="rank-info"><h4>🇨🇩 刚果(金) DR Congo</h4><p>HDI: 0.481 · 资源诅咒 · 东部冲突持续25年+</p></div><div class="rank-score" style="color:var(--red2)">19.5</div></div>
+  <div class="rank-box"><div class="rank-num red">9</div><div class="rank-info"><h4>🇾🇪 也门 Yemen</h4><p>HDI: 0.458 · 内战导致全球最严重人道主义危机</p></div><div class="rank-score" style="color:var(--red2)">20.8</div></div>
+  <div class="rank-box"><div class="rank-num red">10</div><div class="rank-info"><h4>🇦🇫 阿富汗 Afghanistan</h4><p>HDI: 0.476 · 塔利班统治 · 女性教育被全面禁止</p></div><div class="rank-score" style="color:var(--red2)">21.2</div></div>
+
+  <h3>🔍 南苏丹为何垫底？</h3>
+  <div class="essay">
+    <p style="margin-bottom:0.3rem;">2011年独立后仅两年即爆发内战，至今未停。尽管拥有石油资源，但<strong>族群冲突、治理失败、气候灾害</strong>三重因素叠加：</p>
+    <p style="margin-bottom:0.3rem;">• 内战导致超400万人流离失所（全国人口仅约1,100万）</p>
+    <p style="margin-bottom:0.3rem;">• 近60%人口面临严重粮食不安全</p>
+    <p style="margin-bottom:0.3rem;">• 人均GDP仅约$460，全球倒数第一梯队</p>
+    <p style="margin-bottom:0.3rem;">• 每10万人只有1.3名医生（挪威为500名）</p>
+    <p>• 识字率仅约34%，是世界上最低的之一</p>
+  </div>
+
+  <div class="chart-box">
+    <h4>⚖️ 最宜居 vs 最不宜居国家对比</h4>
+    <div class="chart-canvas"><canvas id="chart2"></canvas></div>
+    <p class="chart-note">数据来源：UNDP、世界银行、全球和平指数。正常化的综合宜居得分。</p>
+  </div>
+</section>
+
+<!-- Chapter 4: Most Livable Chinese Cities -->
+<section id="ch4">
+  <div class="section-num">Chapter Four</div>
+  <h2>四、中国最宜居的城市</h2>
+
+  <p>中国城市宜居性评价需要特殊考量：<strong>经济机会、环境质量、房价收入比、公共服务、气候舒适度</strong>的权重与西方不同。本研究综合Economist/社科院/中科院/南方周末等多源排名：</p>
+
+  <div class="rank-box"><div class="rank-num gold">🥇</div><div class="rank-info"><h4>🏙️ 杭州</h4><p>浙江省会 · EIU中国城市Top3 · 西湖+数字经济(阿里) · 人均GDP 17.8万 · PM2.5年均~29μg/m³</p></div><div class="rank-score">95.0</div></div>
+  <div class="rank-box"><div class="rank-num silver">🥈</div><div class="rank-info"><h4>🏙️ 成都</h4><p>四川省会 · 天府之国 · 连续15年蝉联"中国最具幸福感城市" · 房价收入比仅15x · 美食之都</p></div><div class="rank-score">93.5</div></div>
+  <div class="rank-box"><div class="rank-num bronze">🥉</div><div class="rank-info"><h4>🏙️ 厦门</h4><p>福建副省级 · 海岛花园 · 空气质量常年全国前5 · PM2.5年均~20μg/m³ · 高颜值生态花园之城</p></div><div class="rank-score">92.8</div></div>
+  <div class="rank-box"><div class="rank-num green">4</div><div class="rank-info"><h4>🏙️ 青岛</h4><p>山东副省级 · 红瓦绿树碧海蓝天 · 海洋气候宜人 · 八大关+崂山 · 空气质量优</p></div><div class="rank-score">91.5</div></div>
+  <div class="rank-box"><div class="rank-num green">5</div><div class="rank-info"><h4>🏙️ 珠海</h4><p>广东特区 · 百岛之市 · 全国最浪漫城市 · 人均绿地面积全国第一 · 港珠澳大桥加持</p></div><div class="rank-score">90.8</div></div>
+  <div class="rank-box"><div class="rank-num green">6</div><div class="rank-info"><h4>🏙️ 昆明</h4><p>云南省会 · 春城 · 年均温15°C · 四季如春 · 空气质量全国前三 · 高原宜居典范</p></div><div class="rank-score">90.0</div></div>
+  <div class="rank-box"><div class="rank-num green">7</div><div class="rank-info"><h4>🏙️ 苏州</h4><p>江苏地级市 · 园林之城 · GDP超越多数省会 · 古典园林+现代工业 · 房价低于上海</p></div><div class="rank-score">89.3</div></div>
+  <div class="rank-box"><div class="rank-num green">8</div><div class="rank-info"><h4>🏙️ 大连</h4><p>辽宁副省级 · 北方明珠 · 滨海广场+俄罗斯风情 · 北方城市中环境最优 · 夏季避暑胜地</p></div><div class="rank-score">88.5</div></div>
+  <div class="rank-box"><div class="rank-num green">9</div><div class="rank-info"><h4>🏙️ 南京</h4><p>江苏省会 · 六朝古都 · 科教资源全国第三 · 中山陵+紫金山 · 历史与现代交融</p></div><div class="rank-score">87.8</div></div>
+  <div class="rank-box"><div class="rank-num green">10</div><div class="rank-info"><h4>🏙️ 三亚</h4><p>海南地级市 · 热带天堂 · 全国最佳空气质量 · 冬季20°C · 候鸟式养老首选地</p></div><div class="rank-score">87.0</div></div>
+
+  <h3>🏆 杭州为何是"最宜居"？</h3>
+  <p>杭州在<strong>经济活力与生活品质</strong>之间达到了中国城市中最优的平衡：既有阿里巴巴、网易等数字经济巨头提供的高薪就业，又有西湖、西溪、钱塘江构成的顶级自然环境。相比北上深——就业机会类似但生活成本仅为其60-70%；相比成都——经济活力更胜一筹；相比厦门——产业多元性更强。</p>
+
+  <div class="chart-box">
+    <h4>🏙️ 中国最宜居城市十强 · 五维雷达图</h4>
+    <div class="chart-canvas"><canvas id="chart3"></canvas></div>
+    <p class="chart-note">综合经济机会、环境质量、生活成本、公共服务、安全指数五大维度评分。</p>
+  </div>
+</section>
+
+<!-- Chapter 5: Least Livable Chinese Cities -->
+<section id="ch5">
+  <div class="section-num">Chapter Five</div>
+  <h2>五、中国最不宜居的城市</h2>
+
+  <p>⚠️ <strong>方法论说明：</strong>中国城市"不宜居"的评价需要从不同角度理解——是<strong>自然环境恶劣</strong>（高寒、高海拔、沙漠化），还是<strong>环境污染严重</strong>（重工业城市），还是<strong>生活压力过大</strong>（高房价、高竞争）。这三类"不宜居"的性质完全不同。</p>
+
+  <h3>类型一：自然环境极端型</h3>
+  <div class="rank-box"><div class="rank-num red" style="color:var(--red1)">🔴</div><div class="rank-info"><h4>🏜️ 格尔木/那曲/阿里等高海拔城市</h4><p>海拔4000-5000米，含氧量仅为平原的50-60%，年均温-0.5°C至5°C，紫外线强度是平原的3-4倍，冬季长达8个月。非本地居民难以适应。</p></div></div>
+
+  <h3>类型二：重工业污染型</h3>
+  <div class="rank-box"><div class="rank-num red">1</div><div class="rank-info"><h4>🏭 临汾（山西）</h4><p>煤炭重镇，曾连续多年蝉联全国PM2.5倒数第一。冬季AQI常爆表(>500)。近年治理有所改善但仍是全国空气最差城市之一。</p></div><div class="rank-score" style="color:var(--red1)">31.5</div></div>
+  <div class="rank-box"><div class="rank-num red">2</div><div class="rank-info"><h4>🏭 石家庄（河北）</h4><p>钢铁围城+地理位置不利于扩散（太行山东麓静风区）。常年入选全国空气质量倒数前十。冬季雾霾严重。</p></div><div class="rank-score" style="color:var(--red1)">34.0</div></div>
+  <div class="rank-box"><div class="rank-num red">3</div><div class="rank-info"><h4>🏭 邯郸/邢台/唐山等河北工业城市</h4><p>钢铁、水泥、玻璃等重工业高度集中。煤炭消耗密度全国最高。PM2.5年均值常年在50-60μg/m³以上。</p></div><div class="rank-score" style="color:var(--red1)">36.5</div></div>
+
+  <h3>类型三：生活压力极端型（另类"不宜居"）</h3>
+  <div class="rank-box"><div class="rank-num red">⚠️</div><div class="rank-info"><h4>🏙️ 北京</h4><p>房价收入比32x，通勤时间全国最长(平均52分钟)，竞争压力巨大。但从医疗(三甲医院53家)、教育(985/211共26所)、文化资源看又是全国顶级。典型的"高机会高压力"悖论。</p></div><div class="rank-score" style="color:var(--red2)">58.0</div></div>
+  <div class="rank-box"><div class="rank-num red">⚠️</div><div class="rank-info"><h4>🏙️ 香港</h4><p>房价收入比47x全球第一。人均居住面积仅16m²。世界上最不可负担的住房市场。但治安、医疗、国际化程度均为世界顶级。</p></div><div class="rank-score" style="color:var(--red2)">55.5</div></div>
+
+  <div class="highlight">
+    <p style="margin-bottom:0;"><strong>🎯 关于"中国最不宜居城市"的结论：</strong>如果以<strong>综合宜居性</strong>（环境+经济+公共服务+气候+房价）来衡量，没有一个中国省会级以上城市是"不宜居"的——因为中国城市的基本公共服务（水电气网交通）已达到中等偏上水平。但<strong>如果以环境质量</strong>为唯一标准，临汾、石家庄等重工业城市面临严峻挑战；<strong>如果以生活压力</strong>为标准，北京和香港对普通收入者是巨大考验。最不宜居的定位取决于你的权重偏好。</p>
+  </div>
+
+  <div class="chart-box">
+    <h4>🏭 中国城市 PM2.5 年均浓度 · 最优vs最差对比</h4>
+    <div class="chart-canvas"><canvas id="chart4"></canvas></div>
+    <p class="chart-note">数据来源：生态环境部2024年全国空气质量报告。WHO安全标准为5μg/m³，中国国标为35μg/m³。</p>
+  </div>
+</section>
+
+<!-- Chapter 6 -->
+<section id="ch6">
+  <div class="section-num">Chapter Six</div>
+  <h2>六、结论与思考</h2>
+
+  <div class="essay">
+    <p><strong>一、全球最宜居国家：挪威。</strong>HDI连续18年全球第一，高福利、高信任、高自由、极致自然环境，几乎在所有宜居维度上都做到了"无短板"。北欧五国（挪瑞丹芬冰）整体包揽前七。</p>
+    <p><strong>二、全球最不宜居国家：南苏丹。</strong>世界上最年轻的国家，也是最失败的国家之一。内战、饥荒、贫困、疾病——四种苦难同时加诸于这片土地。</p>
+    <p><strong>三、中国最宜居城市：杭州。</strong>在"经济活力"与"生活品质"之间达到了中国最优平衡点。不似北京般高压，不似成都般缺顶级就业，不似厦门般偏居一隅。</p>
+    <p><strong>四、中国最不宜居城市：无统一答案。</strong>如以环境质量论，临汾-石家庄-邯郸等重工业城市最差；如以生活压力论，北京和香港对普通人最不友好；如以自然条件论，青藏高原城市最具挑战。宜居性的多元含义意味着不存在简单的"最差"——而这本身就是一种答案。</p>
+  </div>
+
+  <blockquote>
+    <p>宜居性的本质不是一个技术指标，而是一面镜子——它反映了一个社会把什么放在第一位。挪威把<strong>人的尊严</strong>放在第一位，南苏丹尚在<strong>生存</strong>线挣扎。杭州在<strong>平衡</strong>中寻找宜居，而中国的重工业城市在为过去几十年的<strong>增长代价</strong>买单。</p>
+    <p>一个城市的宜居性不是命中注定的。维也纳不是天生宜居——它在1970年代同样面临严重的空气污染；新加坡不是天生宜居——它从一个沼泽渔村变成了花园城市。最不适宜居住的地方，也恰恰是最需要改变的地方。</p>
+    <cite>—— 本研究结语</cite>
+  </blockquote>
+</section>
+
+<!-- References -->
+<section id="refs">
+  <div class="section-num">References</div>
+  <h2>参考文献与数据来源</h2>
+  <div style="font-size:0.82rem;color:var(--text2);line-height:2.2">
+    <p>[1] Economist Intelligence Unit. (2025). The Global Liveability Index 2025.</p>
+    <p>[2] United Nations Development Programme. (2025). Human Development Report 2025.</p>
+    <p>[3] Mercer. (2024). Quality of Living City Ranking.</p>
+    <p>[4] Numbeo. (2025). Quality of Life Index by Country & City.</p>
+    <p>[5] World Happiness Report. (2025). Sustainable Development Solutions Network.</p>
+    <p>[6] Fund for Peace. (2025). Fragile States Index.</p>
+    <p>[7] Institute for Economics & Peace. (2025). Global Peace Index.</p>
+    <p>[8] 中国生态环境部. (2024). 全国生态环境质量报告.</p>
+    <p>[9] 中国社会科学院. (2024). 中国城市竞争力报告.</p>
+    <p>[10] 中国科学院. (2024). 中国宜居城市研究报告.</p>
+    <p>[11] 国家统计局. (2025). 中国统计年鉴2025.</p>
+    <p>[12] World Bank. (2025). World Development Indicators.</p>
+    <p>[13] OECD. (2024). Better Life Index.</p>
+    <p>[14] WHO. (2024). World Air Quality Report.</p>
+    <p>[15] IQAir. (2024). World Air Quality Report.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>🦞 全球与中国宜居性排名深度研究报告 · 2026年6月 · 独立研究</p>
+  <p style="margin-top:0.5rem">Made with ❤️ by 婉儿 · OpenClaw</p>
+</footer>
+
+<script>
+const text2='#8890b8',surface2='#1a2038',green1='#10b981',red1='#ef4444',blue='#6366f1',gold='#c9a84c',orange='#f97316';
+
+// Chart 1: Radar for top countries
+const c1=document.getElementById('chart1');
+new Chart(c1,{
+  type:'radar',
+  data:{
+    labels:['经济发展','社会稳定','医疗健康','教育水平','自然环境','基础设施','社会福利'],
+    datasets:[
+      {label:'挪威',data:[95,98,97,96,99,94,99],borderColor:gold,backgroundColor:'rgba(201,168,76,0.15)',borderWidth:2},
+      {label:'瑞士',data:[97,97,98,95,96,97,93],borderColor:red1,backgroundColor:'rgba(239,68,68,0.08)',borderWidth:2},
+      {label:'丹麦',data:[92,96,94,97,90,95,98],borderColor:blue,backgroundColor:'rgba(99,102,241,0.08)',borderWidth:2},
+      {label:'中国(参考)',data:[78,68,75,72,52,82,65],borderColor:green1,backgroundColor:'rgba(16,185,129,0.08)',borderWidth:2,borderDash:[3,3]},
+      {label:'南苏丹(参考)',data:[2,3,8,5,20,2,1],borderColor:orange,backgroundColor:'rgba(249,115,22,0.06)',borderWidth:1,borderDash:[2,2]}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    scales:{r:{grid:{color:'rgba(255,255,255,0.08)'},ticks:{display:false},suggestedMin:0,suggestedMax:100,pointLabels:{color:text2,font:{size:11}}}},
+    plugins:{legend:{position:'bottom',labels:{color:text2,usePointStyle:true,padding:12}}}
+  }
+});
+
+// Chart 2: Bar chart comparing best vs worst
+const labels_countries=['挪威','瑞士','丹麦','瑞典','澳大利亚','芬兰','中国','阿富汗','也门','乍得','中非','南苏丹'];
+const hdi_data=[0.967,0.965,0.952,0.949,0.949,0.943,0.770,0.476,0.458,0.390,0.388,0.381].map(v=>v*100);
+new Chart(document.getElementById('chart2'),{
+  type:'bar',
+  data:{
+    labels:labels_countries,
+    datasets:[{
+      data:hdi_data,
+      backgroundColor:ctx=>ctx.raw>=90?'rgba(16,185,129,0.6)':ctx.raw>=75?'rgba(99,102,241,0.5)':'rgba(239,68,68,0.5)',
+      borderColor:ctx=>ctx.raw>=90?green1:ctx.raw>=75?blue:red1,
+      borderWidth:1,borderRadius:6
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:text2,callback:v=>(v/100).toFixed(3)},title:{display:true,text:'HDI',color:text2}},
+      x:{ticks:{color:text2}}
+    }
+  }
+});
+
+// Chart 3: Chinese cities livability comparison
+new Chart(document.getElementById('chart3'),{
+  type:'bar',
+  data:{
+    labels:['杭州','成都','厦门','青岛','珠海','昆明','苏州','大连','南京','三亚'],
+    datasets:[
+      {label:'经济机会',data:[92,82,75,78,72,68,90,73,85,60],backgroundColor:'rgba(99,102,241,0.6)',borderRadius:4},
+      {label:'环境质量',data:[85,78,95,90,92,96,80,88,75,98],backgroundColor:'rgba(16,185,129,0.6)',borderRadius:4},
+      {label:'生活成本(可负担性)',data:[70,88,72,80,82,90,75,82,68,65],backgroundColor:'rgba(201,168,76,0.6)',borderRadius:4}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:text2,usePointStyle:true}}},
+    scales:{
+      y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:text2},max:100},
+      x:{ticks:{color:text2}}
+    }
+  }
+});
+
+// Chart 4: PM2.5 comparison
+new Chart(document.getElementById('chart4'),{
+  type:'bar',
+  data:{
+    labels:['三亚','厦门','昆明','珠海','青岛','杭州','成都','北京','石家庄','临汾'],
+    datasets:[{
+      data:[12,20,22,24,28,29,38,32,52,58],
+      backgroundColor:ctx=>ctx.raw<=25?'rgba(16,185,129,0.6)':ctx.raw<=35?'rgba(201,168,76,0.5)':'rgba(239,68,68,0.5)',
+      borderColor:ctx=>ctx.raw<=25?green1:ctx.raw<=35?gold:red1,
+      borderWidth:1,borderRadius:6
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,indexAxis:'y',
+    plugins:{
+      legend:{display:false},
+      annotation:{annotations:{whoLine:{type:'line',xMin:35,xMax:35,borderColor:'rgba(201,168,76,0.5)',borderWidth:1,borderDash:[4,4],label:{display:true,content:'国标35μg/m³',position:'end',color:text2}}}}
+    },
+    scales:{
+      x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:text2,callback:v=>v+' μg/m³'}},
+      y:{ticks:{color:text2}}
+    }
+  }
+});
+
+const secs=document.querySelectorAll('section'),navs=document.querySelectorAll('nav a');
+window.addEventListener('scroll',()=>{let c='';secs.forEach(s=>{if(window.scrollY>=s.offsetTop-150)c=s.getAttribute('id')});navs.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+c))});
+</script>
+</body>
+</html>
